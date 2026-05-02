@@ -3,25 +3,28 @@
 @tailwind utilities;
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --luupa-bg: #f5c0e5;
+  --luupa-accent: #fa47a2;
+  --luupa-text: #333333;
+  --luupa-surface: #ffffff;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+  color: var(--luupa-text);
+  background: var(--luupa-bg);
+  min-height: 100dvh;
 }
 
 @layer utilities {
-  .text-balance {
-    text-wrap: balance;
+  .glass-panel {
+    @apply border border-white/60 bg-white/35 shadow-glass backdrop-blur-xl;
+  }
+
+  .focus-ring-accent {
+    @apply outline-none ring-2 ring-luupa-accent/90 ring-offset-2 ring-offset-luupa-bg transition-shadow;
   }
 }

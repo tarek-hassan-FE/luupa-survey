@@ -1,15 +1,19 @@
 "use client";
 
 import { PartyPopper } from "lucide-react";
+import { useState } from "react";
 import { InstagramQrCard } from "./InstagramQrCard";
 import { LuupaWordmark } from "./LuupaWordmark";
 import { PebbleButton } from "./PebbleButton";
+import { WaitlistFormCard } from "./waitlist/WaitlistFormCard";
 
 type SuccessScreenProps = {
   onRestart: () => void;
 };
 
 export function SuccessScreen({ onRestart }: SuccessScreenProps) {
+  const [waitlistDone, setWaitlistDone] = useState(false);
+
   return (
     <div className="flex min-h-dvh flex-col items-center bg-luupa-bg px-6 pb-12 pt-16">
       <LuupaWordmark variant="compact" decorative className="mb-6" />
@@ -21,13 +25,25 @@ export function SuccessScreen({ onRestart }: SuccessScreenProps) {
           You&apos;re in!
         </h2>
         <p className="mt-3 text-pretty text-sm font-semibold leading-relaxed text-luupa-text/80">
-          Thanks for joining the Batch 01 waitlist. Scan the code to open{" "}
-          <span className="whitespace-nowrap">@luupa.eg</span> on Instagram and stay close for
-          waitlist updates.
+          Thanks for filling out the survey. Drop your details to join the waitlist, then follow
+          <span className="whitespace-nowrap"> @luupa.eg</span> on Instagram to stay close.
         </p>
       </div>
 
-      <InstagramQrCard />
+      <div className="w-full max-w-md">
+        <WaitlistFormCard
+          onSubmitted={() => setWaitlistDone(true)}
+          title="One more step: join the waitlist"
+          description="Add your details below, then we will unlock the Instagram follow step."
+        />
+      </div>
+
+      {waitlistDone ? (
+        <InstagramQrCard
+          className="mt-8"
+          caption="You are in. Follow us on Instagram to stay close for waitlist updates and drops."
+        />
+      ) : null}
 
       <PebbleButton variant="secondary" onClick={onRestart} className="mt-10 w-full max-w-sm">
         Start over

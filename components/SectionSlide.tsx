@@ -5,15 +5,21 @@ import { PebbleButton } from "./PebbleButton";
 type SectionSlideProps = {
   title: string;
   subtitle: string;
+  eyebrow?: string;
   onContinue: () => void;
 };
 
-export function SectionSlide({ title, subtitle, onContinue }: SectionSlideProps) {
+export function SectionSlide({
+  title,
+  subtitle,
+  eyebrow = "Up next",
+  onContinue,
+}: SectionSlideProps) {
   return (
     <div className="flex min-h-dvh flex-col bg-luupa-accent px-6 pb-10 pt-16 text-white">
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-6">
         <p className="text-xs font-bold uppercase tracking-[0.35em] text-white/70">
-          Up next
+          {eyebrow}
         </p>
         <h2 className="text-balance text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">
           {title}

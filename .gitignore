@@ -34,3 +34,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Supabase agent skills (install: npx skills add supabase/agent-skills --yes)
+.agents/
+.claude/skills/

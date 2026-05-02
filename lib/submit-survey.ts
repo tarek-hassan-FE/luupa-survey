@@ -1,26 +1,19 @@
+import type { SurveySubmitPayload } from "./survey-db";
 import type { SurveyValues } from "./survey-types";
 
 /**
- * JSON body keys match `SurveyValues` + metadata. Align your Google Sheet /
- * Apps Script `doPost` handler with these fields (same order as Code.gs):
- * reapplyVibe, lipLanguage, lipSpendMonthly, bagDigScale, fingerHygienePublic,
- * clipOutsideScale, luupaInitialThoughts, luupaLogicAppeal, readyVsDiy,
- * emptyCharmBuy, firstDropVibe, biggestConcern, priceStealEgp,
- * priceTooCheapEgp, priceThinkTwiceEgp, waitlistLikely, city, cityOther,
- * ageRange, submittedAt, source
+ * JSON body keys match `SurveyValues` + metadata. Stored in Supabase
+ * (`public.survey_responses`) and optionally mirrored to Google Sheets via
+ * Apps Script when `GOOGLE_APPS_SCRIPT_URL` is set.
  */
 
-export type SubmitSurveyPayload = SurveyValues & {
-  submittedAt: string;
+export type SubmitSurveyPayload = SurveySubmitPayload & {
   source: "luupa-batch-01-waitlist";
 };
 
 /**
- * POSTs survey JSON to the Next.js API route, which forwards to Google Apps Script.
- * Avoids browser CORS (GAS web apps do not send usable Access-Control-Allow-Origin for fetch).
- *
- * Configure the script URL on the server: `GOOGLE_APPS_SCRIPT_URL` (preferred) or
- * `NEXT_PUBLIC_GOOGLE_APPS_SCRIPT_URL` in `.env.local`.
+ * POSTs survey JSON to the Next.js API route (persists to Supabase; optionally
+ * forwards to Google Apps Script when configured).
  */
 export async function submitSurveyToGoogleScript(
   values: SurveyValues,
@@ -43,7 +36,7 @@ export async function submitSurveyToGoogleScript(
     text.trimStart().startsWith("<!") || text.trimStart().startsWith("<html");
   if (looksLikeHtml) {
     throw new Error(
-      "Survey endpoint returned a web page instead of JSON. Check GOOGLE_APPS_SCRIPT_URL / NEXT_PUBLIC_GOOGLE_APPS_SCRIPT_URL in .env.local (use the Web app URL ending in /exec from Deploy → Manage deployments).",
+      "Survey endpoint returned a web page instead of JSON. Check Supabase env vars and, if used, GOOGLE_APPS_SCRIPT_URL (Web app URL ending in /exec).",
     );
   }
 

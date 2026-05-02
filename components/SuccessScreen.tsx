@@ -1,8 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import { PartyPopper } from "lucide-react";
-import { getInstagramWaitlistUrl } from "@/lib/instagram-waitlist-url";
+import { InstagramQrCard } from "./InstagramQrCard";
 import { LuupaWordmark } from "./LuupaWordmark";
 import { PebbleButton } from "./PebbleButton";
 
@@ -11,8 +10,6 @@ type SuccessScreenProps = {
 };
 
 export function SuccessScreen({ onRestart }: SuccessScreenProps) {
-  const instagramUrl = getInstagramWaitlistUrl();
-
   return (
     <div className="flex min-h-dvh flex-col items-center bg-luupa-bg px-6 pb-12 pt-16">
       <LuupaWordmark variant="compact" decorative className="mb-6" />
@@ -30,37 +27,7 @@ export function SuccessScreen({ onRestart }: SuccessScreenProps) {
         </p>
       </div>
 
-      <div className="glass-panel flex flex-col items-center rounded-pebble-xl p-8 shadow-pebble">
-        <a
-          href={instagramUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="rounded-pebble bg-white p-4 shadow-inner outline-none ring-luupa-accent transition hover:ring-2 focus-visible:ring-2"
-          aria-label="Open @luupa.eg on Instagram"
-        >
-          <div className="relative h-[220px] w-[220px]">
-            <Image
-              src="/instagram-qr-luupa.png"
-              alt="QR code: opens @luupa.eg on Instagram"
-              fill
-              className="object-contain"
-              sizes="220px"
-              priority
-            />
-          </div>
-        </a>
-        <p className="mt-4 max-w-xs text-center text-xs font-semibold text-luupa-text/60">
-          Opens Instagram — follow for waitlist news and drops.
-        </p>
-        <a
-          href={instagramUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-4 text-sm font-bold text-luupa-accent underline-offset-4 hover:underline"
-        >
-          Open @luupa.eg on Instagram
-        </a>
-      </div>
+      <InstagramQrCard />
 
       <PebbleButton variant="secondary" onClick={onRestart} className="mt-10 w-full max-w-sm">
         Start over

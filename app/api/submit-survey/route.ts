@@ -1,5 +1,12 @@
 import { NextResponse } from "next/server";
 
+import {
+  payloadToSurveyRow,
+  SURVEY_RESPONSES_TABLE,
+  type SurveySubmitPayload,
+} from "@/lib/survey-db";
+import { getSupabaseAdmin } from "@/lib/supabase/admin";
+
 /** Strip whitespace and accidental wrapping quotes from .env values */
 function normalizeUrl(raw: string | undefined): string | undefined {
   if (!raw) return undefined;
@@ -36,25 +43,64 @@ function isLikelyHtml(text: string): boolean {
   );
 }
 
+function normalizeSubmittedAt(iso: string | undefined): string {
+  if (!iso || Number.isNaN(Date.parse(iso))) {
+    return new Date().toISOString();
+  }
+  return new Date(iso).toISOString();
+}
+
+function isSurveyPayload(body: unknown): body is SurveySubmitPayload {
+  return typeof body === "object" && body !== null;
+}
+
+/** Best-effort mirror to Google Sheets; failures are ignored (Supabase is source of truth). */
+function mirrorToGoogleAppsScript(body: unknown, url: string): void {
+  const json = JSON.stringify(body);
+  void fetch(url, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json, text/plain, */*",
+      "User-Agent":
+        "Mozilla/5.0 (compatible; LuupaSurvey/1.0; +https://www.google.com/appscript)",
+    },
+    body: json,
+    redirect: "follow",
+  })
+    .then(async (upstream) => {
+      const text = await upstream.text();
+      const contentType = upstream.headers.get("content-type") ?? "";
+      if (contentType.includes("text/html") || isLikelyHtml(text)) {
+        console.warn(
+          "[submit-survey] Google Apps Script returned HTML instead of JSON — check GOOGLE_APPS_SCRIPT_URL",
+        );
+      }
+    })
+    .catch(() => {
+      /* ignore */
+    });
+}
+
 /**
- * Proxies survey JSON to Google Apps Script so the browser never calls
- * script.google.com directly (avoids CORS on GAS web app responses).
+ * Persists survey JSON to Supabase. Optionally mirrors to Google Apps Script
+ * when `GOOGLE_APPS_SCRIPT_URL` is set (fire-and-forget).
  */
 export async function POST(request: Request) {
-  const url = scriptUrl();
-
-  if (!url) {
+  const supabase = getSupabaseAdmin();
+  if (!supabase) {
     return NextResponse.json(
       {
         result: "error",
         error:
-          "Missing survey endpoint. Set GOOGLE_APPS_SCRIPT_URL or NEXT_PUBLIC_GOOGLE_APPS_SCRIPT_URL in .env.local.",
+          "Missing Supabase configuration. Set NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in .env.local (see .env.example).",
       },
       { status: 503 },
     );
   }
 
-  if (!WEB_APP_PATH.test(url)) {
+  const gasUrl = scriptUrl();
+  if (gasUrl && !WEB_APP_PATH.test(gasUrl)) {
     return NextResponse.json(
       {
         result: "error",
@@ -65,10 +111,9 @@ export async function POST(request: Request) {
     );
   }
 
-  let body: string;
+  let body: unknown;
   try {
-    const json = await request.json();
-    body = JSON.stringify(json);
+    body = await request.json();
   } catch {
     return NextResponse.json(
       { result: "error", error: "Invalid JSON body" },
@@ -76,36 +121,35 @@ export async function POST(request: Request) {
     );
   }
 
-  const upstream = await fetch(url, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Accept: "application/json, text/plain, */*",
-      "User-Agent":
-        "Mozilla/5.0 (compatible; LuupaSurvey/1.0; +https://www.google.com/appscript)",
-    },
-    body,
-    redirect: "follow",
-  });
-
-  const text = await upstream.text();
-  const contentType = upstream.headers.get("content-type") ?? "";
-
-  if (contentType.includes("text/html") || isLikelyHtml(text)) {
+  if (!isSurveyPayload(body)) {
     return NextResponse.json(
-      {
-        result: "error",
-        error:
-          "Google returned an HTML error page instead of your script (wrong URL, revoked deployment, or script not deployed as Web app). Open Apps Script → Deploy → Manage deployments → copy the Web app URL ending in /exec, paste it into .env.local, restart `next dev`, and try again.",
-      },
-      { status: 502 },
+      { result: "error", error: "Invalid survey payload" },
+      { status: 400 },
     );
   }
 
-  return new NextResponse(text, {
-    status: upstream.status,
-    headers: {
-      "Content-Type": contentType || "application/json; charset=utf-8",
-    },
+  const row = payloadToSurveyRow({
+    ...body,
+    submittedAt: normalizeSubmittedAt(body.submittedAt),
   });
+
+  const { error: dbError } = await supabase
+    .from(SURVEY_RESPONSES_TABLE)
+    .insert(row);
+
+  if (dbError) {
+    return NextResponse.json(
+      {
+        result: "error",
+        error: dbError.message || "Database insert failed",
+      },
+      { status: 500 },
+    );
+  }
+
+  if (gasUrl) {
+    mirrorToGoogleAppsScript(body, gasUrl);
+  }
+
+  return NextResponse.json({ result: "success" });
 }

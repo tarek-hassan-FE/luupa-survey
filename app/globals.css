@@ -28,3 +28,40 @@ body {
     @apply outline-none ring-2 ring-luupa-accent/90 ring-offset-2 ring-offset-luupa-bg transition-shadow;
   }
 }
+
+@keyframes luupa-float {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(var(--charm-rot, 0deg));
+  }
+  50% {
+    transform: translate3d(0, -10px, 0) rotate(calc(var(--charm-rot, 0deg) + 6deg));
+  }
+}
+
+@keyframes luupa-float-soft {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(var(--charm-rot, 0deg)) scale(1);
+  }
+  50% {
+    transform: translate3d(4px, -6px, 0) rotate(calc(var(--charm-rot, 0deg) - 4deg)) scale(1.04);
+  }
+}
+
+.charm-float {
+  animation: luupa-float var(--charm-duration, 7s) ease-in-out infinite;
+  animation-delay: var(--charm-delay, 0s);
+  will-change: transform;
+}
+
+.charm-float-soft {
+  animation: luupa-float-soft var(--charm-duration, 8s) ease-in-out infinite;
+  animation-delay: var(--charm-delay, 0s);
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .charm-float,
+  .charm-float-soft {
+    animation: none !important;
+  }
+}

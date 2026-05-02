@@ -128,6 +128,7 @@ export function SurveyExperience() {
               <SectionSlide
                 title={currentStep.title}
                 subtitle={currentStep.subtitle}
+                eyebrow={currentStep.eyebrow}
                 onContinue={handlePrimaryAdvance}
               />
             ) : null}

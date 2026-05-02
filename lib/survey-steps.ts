@@ -15,6 +15,14 @@ const LUUPA_PRODUCT_GALLERY = [
 export const SURVEY_STEPS: SurveyStep[] = [
   {
     kind: "section",
+    id: "section-why-survey",
+    eyebrow: "Why we ask",
+    title: "We’re building around you",
+    subtitle:
+      "A few honest answers help us understand what you actually need — not what we assume — so we can shape Luupa around real habits and priorities.",
+  },
+  {
+    kind: "section",
     id: "section-vibe-check",
     title: "The Vibe Check 🤳✨",
     subtitle: "Routine & habits — quick and honest.",

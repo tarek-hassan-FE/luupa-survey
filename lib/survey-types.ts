@@ -40,6 +40,8 @@ export type SurveyStep =
       id: string;
       title: string;
       subtitle: string;
+      /** Small label above the title; defaults to “Up next” in the UI. */
+      eyebrow?: string;
     }
   | {
       kind: "question";

@@ -1,7 +1,6 @@
 import { isAdminSessionValid } from "@/lib/admin-session";
+import { surveyAnswerLabelForColumn } from "@/lib/survey-admin-labels";
 import { SURVEY_RESPONSES_TABLE, type SurveyResponseRow } from "@/lib/survey-db";
-import { SURVEY_STEPS } from "@/lib/survey-steps";
-import type { SurveyField } from "@/lib/survey-types";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 
 export type CountRow = { key: string; label: string; count: number };
@@ -57,60 +56,6 @@ export type AdminStatsPayload = {
 
 export const ADMIN_STATS_MAX_ROWS = 50_000;
 
-/** camelCase SurveyField → snake_case DB column */
-function fieldToColumn(field: SurveyField): keyof SurveyResponseRow {
-  const map: Record<SurveyField, keyof SurveyResponseRow> = {
-    reapplyVibe: "reapply_vibe",
-    lipLanguage: "lip_language",
-    lipSpendMonthly: "lip_spend_monthly",
-    bagDigScale: "bag_dig_scale",
-    fingerHygienePublic: "finger_hygiene_public",
-    clipOutsideScale: "clip_outside_scale",
-    luupaInitialThoughts: "luupa_initial_thoughts",
-    luupaLogicAppeal: "luupa_logic_appeal",
-    readyVsDiy: "ready_vs_diy",
-    emptyCharmBuy: "empty_charm_buy",
-    firstDropVibe: "first_drop_vibe",
-    biggestConcern: "biggest_concern",
-    priceStealEgp: "price_steal_egp",
-    priceTooCheapEgp: "price_too_cheap_egp",
-    priceThinkTwiceEgp: "price_think_twice_egp",
-    waitlistLikely: "waitlist_likely",
-    city: "city",
-    cityOther: "city_other",
-    ageRange: "age_range",
-  };
-  return map[field];
-}
-
-function buildOptionLabelsByColumn(): Partial<Record<keyof SurveyResponseRow, Record<string, string>>> {
-  const out: Partial<Record<keyof SurveyResponseRow, Record<string, string>>> = {};
-  for (const step of SURVEY_STEPS) {
-    if (step.kind !== "question" || !("options" in step) || !step.options) continue;
-    const col = fieldToColumn(step.field);
-    const m: Record<string, string> = {};
-    for (const o of step.options) {
-      m[o.value] = o.label;
-    }
-    out[col] = m;
-  }
-  return out;
-}
-
-const OPTION_LABELS = buildOptionLabelsByColumn();
-
-function labelForColumn(col: keyof SurveyResponseRow, value: string): string {
-  const v = value.trim();
-  if (!v) return "(empty)";
-  if (col === "empty_charm_buy") {
-    if (v === "yes") return "Yes";
-    if (v === "no") return "No";
-  }
-  const map = OPTION_LABELS[col];
-  if (map && map[v]) return map[v];
-  return v;
-}
-
 function bump(map: Map<string, number>, key: string, delta = 1) {
   map.set(key, (map.get(key) ?? 0) + delta);
 }
@@ -123,7 +68,7 @@ function mapToSortedCounts(
   return Array.from(map.entries())
     .map(([key, count]) => ({
       key,
-      label: labelOverride?.(key) ?? labelForColumn(col, key),
+      label: labelOverride?.(key) ?? surveyAnswerLabelForColumn(col, key),
       count,
     }))
     .sort((a, b) => b.count - a.count);

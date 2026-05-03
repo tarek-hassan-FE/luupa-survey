@@ -1,6 +1,4 @@
 "use client";
-
-import Link from "next/link";
 import {
   Bar,
   BarChart,
@@ -20,8 +18,6 @@ import type { TooltipProps } from "recharts";
 
 import type { AdminStatsPayload } from "@/lib/admin-stats";
 
-import { AdminSignOutButton } from "./AdminSignOutButton";
-
 const ACCENT = "#fa47a2";
 const ACCENT_SOFT = "rgba(250, 71, 162, 0.35)";
 const MA7_STROKE = "#64748b";
@@ -37,7 +33,7 @@ const PIE_COLORS = [
   "#1e88e5",
 ];
 
-type AdminChartsProps = {
+export type AdminChartsProps = {
   stats: AdminStatsPayload;
 };
 
@@ -216,46 +212,13 @@ function KpiCard({
   );
 }
 
-export function AdminCharts({ stats }: AdminChartsProps) {
+/** Chart grid and empty state only; shell + tabs live in `AdminSurveyTabs`. */
+export function AdminChartsBody({ stats }: AdminChartsProps) {
   const waitlistSorted = sortWaitlistRows(stats.waitlistLikelyCounts);
   const n = stats.totalResponses;
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-      <header className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="text-sm font-bold uppercase tracking-wide text-luupa-accent">Luupa</p>
-          <Link
-            href="/admin"
-            className="mt-1 inline-block text-xs font-extrabold text-luupa-accent underline-offset-2 hover:underline"
-          >
-            ← Admin home
-          </Link>
-          <h1 className="mt-2 text-2xl font-extrabold text-luupa-text sm:text-3xl">Survey responses</h1>
-          <p className="mt-1 text-sm font-semibold text-luupa-text/75">
-            {n} response{n === 1 ? "" : "s"} loaded
-            {n > 0 ? ` · ${stats.responsesLast7Days} in the last 7 days (UTC, ending on latest response)` : ""}
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2 self-start sm:justify-end">
-          <a
-            href="/api/admin/report?format=json"
-            className="focus-ring-accent rounded-pebble-lg border-2 border-luupa-accent/40 bg-luupa-accent/10 px-4 py-2.5 text-sm font-extrabold text-luupa-accent transition hover:bg-luupa-accent/20"
-            title="Aggregates and percentages (machine-readable) for AI analysis"
-          >
-            Download JSON report
-          </a>
-          <a
-            href="/api/admin/report?format=md"
-            className="focus-ring-accent rounded-pebble-lg border-2 border-luupa-text/25 bg-white/50 px-4 py-2.5 text-sm font-extrabold text-luupa-text transition hover:bg-white/80"
-            title="Aggregates and percentages (Markdown) for AI analysis"
-          >
-            Download Markdown
-          </a>
-          <AdminSignOutButton />
-        </div>
-      </header>
-
+    <>
       {n === 0 ? (
         <div className="glass-panel rounded-pebble-lg p-10 text-center">
           <p className="text-sm font-semibold text-luupa-text/80">
@@ -650,6 +613,6 @@ export function AdminCharts({ stats }: AdminChartsProps) {
           </div>
         </>
       )}
-    </div>
+    </>
   );
 }

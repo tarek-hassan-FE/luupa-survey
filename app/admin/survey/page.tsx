@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
-import { AdminCharts } from "@/components/admin/AdminCharts";
 import { AdminLoginForm } from "@/components/admin/AdminLoginForm";
+import { AdminSurveyTabs } from "@/components/admin/AdminSurveyTabs";
 import { loadAdminStatsForSession } from "@/lib/admin-stats";
 import { getAdminPassword, getAdminSessionSecret, isAdminSessionValid } from "@/lib/admin-session";
 
@@ -38,5 +39,15 @@ export default async function AdminSurveyPage() {
     );
   }
 
-  return <AdminCharts stats={result.stats} />;
+  return (
+    <Suspense
+      fallback={
+        <div className="mx-auto max-w-6xl px-4 py-16 text-center text-sm font-semibold text-luupa-text/75">
+          Loading admin…
+        </div>
+      }
+    >
+      <AdminSurveyTabs stats={result.stats} />
+    </Suspense>
+  );
 }
